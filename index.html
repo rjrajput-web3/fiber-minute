@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FiberMinute — Pay a tutor by the minute, not by the month</title>
+<meta name="description" content="Open a Fiber payment channel, learn from a tutor, and pay only for the minutes you use. Micropayments every 10 seconds on Nervos CKB Fiber Network.">
+<meta name="theme-color" content="#070b16">
+<meta property="og:title" content="FiberMinute — Pay a tutor by the minute, not by the month">
+<meta property="og:description" content="Per-minute doubt solving over Fiber payment channels on Nervos CKB. Micropayments tick every 10 seconds; unused balance stays yours.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fiber-minute.vercel.app/">
+<meta property="og:image" content="https://fiber-minute.vercel.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FiberMinute — Pay a tutor by the minute, not by the month">
+<meta name="twitter:description" content="Per-minute doubt solving over Fiber payment channels on Nervos CKB. First 2 minutes free, then a micropayment every 10 seconds.">
+<meta name="twitter:image" content="https://fiber-minute.vercel.app/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070b16;--panel:#0e1526;--panel2:#121c33;--line:#22304f;--text:#eef2ff;--muted:#c2cfee;--violet:#7c5cff;--mint:#00d4a6;--amber:#ffb454;--red:#ff6b7a;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-size:17px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(124,92,255,.28),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(0,212,166,.16),transparent 55%),var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--mint)} .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px;border-radius:6px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(7,11,22,.85);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 0}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.12rem;color:var(--text);text-decoration:none}
+.brand svg{width:36px;height:36px;flex:none}.nav nav{margin-left:auto;display:flex;gap:20px;align-items:center}.nav nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.94rem}
+.nav nav a:hover{color:var(--text)}
+.badge{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:6px 12px;border-radius:999px;font-size:.82rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);flex:none}
+.hero{padding:52px 0 10px;text-align:center}
+.hero h1{font-size:clamp(2rem,5.4vw,3.7rem);line-height:1.08;margin:18px auto 14px;max-width:860px;letter-spacing:-.02em}
+.grad{background:linear-gradient(92deg,var(--violet),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted);font-size:clamp(1rem,2.2vw,1.22rem);max-width:720px;margin:0 auto}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:12px;padding:13px 22px;background:linear-gradient(92deg,var(--violet),#5a3df0);color:#fff;transition:.15s;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{transform:translateY(-1px)} .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.mint{background:linear-gradient(92deg,#00b98c,var(--mint));color:#04231b}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.warn{background:#2a1c07;border:1px solid #6b4a12;color:var(--amber)}.btn.danger{background:#2c1016;border:1px solid #6e2431;color:#ffb3bc}
+.btn.small{padding:9px 15px;font-size:.92rem}
+/* animated channel preview in hero */
+.channel-viz{max-width:760px;margin:36px auto 0;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:22px 26px;box-shadow:0 30px 70px rgba(0,0,0,.45);text-align:left}
+.viz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.viz-head b{font-size:.98rem}.viz-head span{color:var(--muted);font-size:.82rem}
+.viz-row{display:flex;align-items:center;gap:14px}
+.viz-person{text-align:center;flex:none;width:86px}
+.viz-person .avatar{margin:0 auto 7px}
+.viz-person b{display:block;font-size:.88rem}.viz-person span{color:var(--muted);font-size:.78rem}
+.viz-track{flex:1;position:relative;height:54px}
+.viz-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px)}
+.coin{position:absolute;top:50%;left:0;width:30px;height:30px;margin-top:-15px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#04231b;background:radial-gradient(circle at 35% 30%,#7dffdf,var(--mint));box-shadow:0 0 18px rgba(0,212,166,.55);animation:coinfly 3.2s ease-in-out infinite;opacity:0}
+.coin.c2{animation-delay:1.6s}
+@keyframes coinfly{0%{left:0;opacity:0;transform:scale(.7)}12%{opacity:1}82%{opacity:1}100%{left:calc(100% - 30px);opacity:0;transform:scale(.85)}}
+.viz-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:.86rem}
+.viz-foot b{color:var(--mint);font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:150px;text-align:center}
+.stat b{display:block;font-size:1.3rem}.stat span{color:var(--muted);font-size:.85rem}
+section{padding:44px 0} h2{font-size:clamp(1.55rem,3.4vw,2.15rem);margin:0 0 8px;letter-spacing:-.015em}
+.sub{color:var(--muted);max-width:720px;margin:0 0 24px}
+.demo{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.demo-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.demo-head h2{margin:0}.honest{background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.4);color:#ffd9a3;border-radius:12px;padding:11px 15px;font-size:.92rem;margin-bottom:20px}
+.step-title{margin:22px 0 12px;font-size:1.05rem}.step-title:first-of-type{margin-top:0}
+.sample-note{color:var(--muted);font-size:.92rem;margin:-6px 0 12px}
+.tutors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tutor{position:relative;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px;color:var(--text);cursor:pointer;font:inherit;width:100%}
+.tutor:hover{border-color:#3a4f7d}.tutor.selected{border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,212,166,.18)}
+.tutor:disabled{opacity:.55;cursor:not-allowed}
+.tutor .check{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--mint);color:#04231b;display:none;place-items:center;font-weight:900;font-size:.85rem}
+.tutor.selected .check{display:grid}
+.avatar{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:1.15rem;color:#fff;margin-bottom:12px}
+.tutor h3{margin:0 0 2px;font-size:1.08rem}.tutor .subj{color:var(--muted);font-size:.92rem}
+.tutor .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap}
+.rate{font-weight:800;color:var(--mint)}.rate small{color:var(--muted);font-weight:600}.stars{color:var(--amber);font-size:.9rem}
+.online{font-size:.8rem;color:var(--mint);font-weight:700}
+.budgets{display:flex;gap:10px;flex-wrap:wrap}
+.budget{flex:1;min-width:140px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:13px 16px;color:var(--text);cursor:pointer;font:inherit}
+.budget:hover{border-color:#3a4f7d}.budget.selected{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+.budget:disabled{opacity:.55;cursor:not-allowed}
+.budget b{display:block;font-size:1.02rem}.budget span{color:var(--muted);font-size:.85rem}
+.flow{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;margin-top:22px}
+.flow>*,.grid2>*,.grid3>*,.road>*,.tutors>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 14px;font-size:1.02rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.steps li{display:flex;gap:11px;align-items:flex-start;color:var(--muted);font-size:.95rem}
+.steps .n{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.78rem;font-weight:800;background:var(--panel2)}
+.steps li.active{color:var(--text)}.steps li.active .n{border-color:var(--amber);color:var(--amber)}
+.steps li.done{color:var(--text)}.steps li.done .n{background:var(--mint);border-color:var(--mint);color:#04231b}
+.timer{font-size:3rem;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
+.timer-label{color:var(--muted);font-size:.88rem;margin-top:5px}
+.paid-live{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.paid-live div b{display:block;font-size:1.18rem;color:var(--mint);font-variant-numeric:tabular-nums}
+.paid-live div span{color:var(--muted);font-size:.8rem}
+.tickbar{height:8px;background:#1a2745;border-radius:99px;overflow:hidden;margin:16px 0 6px}
+.tickbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .25s linear}
+.lowbal{display:none;margin-top:12px;background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.45);color:#ffd9a3;border-radius:11px;padding:10px 13px;font-size:.9rem}
+.lowbal.show{display:block}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.balance{margin-top:20px}.bal-labels{display:flex;justify-content:space-between;font-size:.9rem;flex-wrap:wrap;gap:6px}
+.bal-bar{display:flex;height:26px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin-top:8px;background:#1a2745}
+.bal-student{background:linear-gradient(90deg,var(--violet),#9a7fff);transition:width .5s}
+.bal-tutor{background:linear-gradient(90deg,#00b98c,var(--mint));transition:width .5s}
+.legend{color:var(--muted);font-size:.9rem;margin-top:7px}
+.chat{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.chat-log{display:grid;gap:9px;max-height:230px;overflow:auto;padding-right:4px}
+.chat-log:empty::after{content:"Your doubt chat appears here. Start the session, then ask your question — you only pay while the clock runs.";color:var(--muted);font-size:.9rem}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:.93rem;animation:pop .25s}
+.msg.me{justify-self:end;background:linear-gradient(92deg,var(--violet),#5a3df0);color:#fff;border-bottom-right-radius:4px}
+.msg.tutor-msg{justify-self:start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg small{display:block;opacity:.75;font-size:.74rem;margin-top:4px}
+.chat-row{display:flex;gap:9px;margin-top:12px}
+.chat-row input{flex:1;min-width:0;background:#0a1122;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px 14px;font:inherit}
+.chat-row input:disabled{opacity:.5}
+.log{max-height:260px;overflow:auto;display:grid;gap:8px;padding-right:4px}
+.log:empty::after{content:"No payments yet. Open a channel and start a session — a micropayment lands here every 10 seconds.";color:var(--muted);font-size:.92rem}
+.pay{display:flex;justify-content:space-between;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:.88rem;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.pay b{color:var(--mint);white-space:nowrap}.pay code{color:var(--muted);font-size:.76rem;word-break:break-all}
+.receipt{display:none;margin-top:20px;border:1px dashed rgba(0,212,166,.55);background:rgba(0,212,166,.06);border-radius:var(--radius);padding:20px}
+.receipt.show{display:block}.receipt h3{margin:0 0 12px}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.rgrid div b{display:block;font-size:1.28rem}.rgrid span{color:var(--muted);font-size:.84rem}
+.rpc{display:flex;gap:10px;flex-wrap:wrap}.rpc input{flex:1;min-width:220px;background:#0a1122;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px 14px;font:inherit}
+.rpc-out{margin-top:13px;background:#070d1a;border:1px solid var(--line);border-radius:11px;padding:13px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;color:#b9f5e3}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.feature .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(124,92,255,.14);border:1px solid var(--line);margin-bottom:12px}
+.feature .ico svg{width:22px;height:22px}
+.feature h3{margin:0 0 8px}.feature p,.feature li{color:var(--muted);font-size:.96rem}
+.feature ul{margin:8px 0 0;padding-left:19px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:.84rem;text-transform:uppercase;letter-spacing:.05em}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.road .feature b.tag{color:var(--mint);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sticky-bar{display:none}
+@media(max-width:860px){
+ .tutors,.grid3,.road{grid-template-columns:1fr}.flow,.grid2{grid-template-columns:1fr}
+ .rgrid{grid-template-columns:1fr 1fr}.demo{padding:18px}.timer{font-size:2.4rem}
+ section{padding:32px 0}.hero{padding:34px 0 6px}
+ .nav nav a:not(.nav-cta){display:none}
+ .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .stat{min-width:0;padding:12px 8px}
+ .controls .btn{flex:1 1 44%}
+ .flow .session-card{order:-1}
+ .viz-person{width:64px}.channel-viz{padding:18px 16px}
+ .sticky-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:none;align-items:center;gap:12px;background:rgba(14,21,38,.96);border:1px solid var(--line);border-radius:16px;padding:11px 14px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+ .sticky-bar.show{display:flex}
+ .sticky-bar b{font-variant-numeric:tabular-nums;font-size:1.05rem}
+ .sticky-bar span{color:var(--mint);font-weight:700;font-variant-numeric:tabular-nums}
+ .sticky-bar .btn{margin-left:auto;padding:9px 14px}
+ body.has-sticky{padding-bottom:84px}
+}
+
+.next-line{background:rgba(0,212,166,.08);border:1px solid rgba(0,212,166,.4);color:#c9f7ea;border-radius:12px;padding:11px 15px;font-size:.95rem;margin-top:14px}
+.free-badge{display:inline-block;background:rgba(0,212,166,.14);border:1px solid rgba(0,212,166,.5);color:#7dffdf;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.inr{color:var(--amber);font-weight:700;white-space:nowrap}
+.arch{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0}
+.arch .box{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.arch .box b{display:block;margin-bottom:5px}.arch .box span{color:var(--muted);font-size:.88rem}
+.arch .arrow{align-self:center;color:var(--mint);font-weight:900;font-size:1.3rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:11px}
+summary{cursor:pointer;font-weight:700;font-size:1rem}
+details p{color:var(--muted);margin:10px 0 0}
+.sample-tag{display:inline-block;background:rgba(255,180,84,.14);border:1px solid rgba(255,180,84,.55);color:#ffd9a3;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:800;vertical-align:middle;margin-left:7px}
+@media(max-width:860px){.arch{flex-direction:column}.arch .arrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){
+ .coin{animation:none;opacity:1;left:calc(50% - 15px)}
+ html{scroll-behavior:auto}.pay,.msg{animation:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#top" aria-label="FiberMinute home">
+    <svg viewBox="0 0 64 64" role="img" aria-label="FiberMinute logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00d4a6"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0b1020"/><circle cx="32" cy="32" r="20" fill="none" stroke="url(#lg)" stroke-width="5"/><path d="M32 20v12l9 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="3.5" fill="#00d4a6"/></svg>
+    FiberMinute
+  </a>
+  <nav><a href="#demo">Live demo</a><a href="#why">Why Fiber</a><a href="#trust">Trust &amp; safety</a><a href="#faq">FAQ</a><a class="btn mint small nav-cta" href="#demo">Try demo</a></nav>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <span class="badge"><span class="dot"></span> Built on Fiber Network · Nervos CKB payment channels</span>
+    <h1>Stuck on one doubt? <span class="grad">Pay a tutor by the minute</span>, not by the month.</h1>
+    <p class="lead">Open a Fiber payment channel, learn for exactly as long as you need, and micropayments tick to your tutor every 10 seconds. Stop anytime — every unused minute stays in your pocket. <b style="color:var(--mint)">First 2 minutes are free.</b></p>
+    <div class="hero-cta">
+      <a class="btn mint" href="#demo">▶ Try the live demo</a>
+      <a class="btn ghost" href="#why">Why this needs Fiber</a>
+    </div>
+
+    <div class="channel-viz" aria-label="Preview of a Fiber payment channel between a student and a tutor">
+      <div class="viz-head"><b>One channel. A payment every 10 seconds.</b><span>Preview — try the real flow below</span></div>
+      <div class="viz-row">
+        <div class="viz-person">
+          <div class="avatar" style="background:linear-gradient(135deg,#7c5cff,#b04dff)">You</div>
+          <b>Student</b><span>locks once</span>
+        </div>
+        <div class="viz-track" aria-hidden="true"><span class="coin">CKB</span><span class="coin c2">CKB</span></div>
+        <div class="viz-person">
+          <div class="avatar" style="background:linear-gradient(135deg,#00b98c,#00d4a6)">AS</div>
+          <b>Tutor</b><span>paid per tick</span>
+        </div>
+      </div>
+      <div class="viz-foot">
+        <span>Session <b id="vizTimer">00:00</b></span>
+        <span>Paid so far <b id="vizPaid">0.00 CKB</b></span>
+        <span>Unused balance <b>stays yours</b></span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>10 sec</b><span>payment tick</span></div>
+      <div class="stat"><b>No</b><span>monthly subscription</span></div>
+      <div class="stat"><b>Near-zero</b><span>fee per micropayment</span></div>
+      <div class="stat"><b>Instant</b><span>tutor gets paid</span></div>
+    </div>
+  </div>
+
+  <section id="demo">
+    <div class="demo">
+      <div class="demo-head">
+        <h2>Live demo: one doubt, paid by the minute</h2>
+        <span class="badge" id="modeBadge"><span class="dot"></span> Demo mode</span>
+      </div>
+      <div class="honest"><strong>Demo mode:</strong> channel payments are simulated locally in your browser, and tutor profiles and replies are samples. Connect a Fiber testnet node RPC below to talk to a real node. No real money moves in demo mode.</div>
+
+      <h3 class="step-title">1 · Pick a tutor</h3>
+      <p class="sample-note"><b>Sample profiles:</b> these three tutors are demo examples, not real people. In the product, every tutor is ID-verified before their first session (see Trust &amp; safety).</p>
+      <div class="tutors" id="tutors"></div>
+
+      <h3 class="step-title">2 · Choose how many minutes to lock</h3>
+      <div class="budgets" id="budgets" role="group" aria-label="Minutes to lock in the channel"></div>
+      <p class="legend" id="budgetNote"></p>
+      <div class="next-line" id="nextLine" aria-live="polite"></div>
+
+      <div class="flow">
+        <div class="card">
+          <h3>3 · Open a Fiber channel &amp; learn</h3>
+          <ol class="steps" id="steps">
+            <li data-step="0"><span class="n">1</span><span id="stepLock">Student locks CKB into a Fiber payment channel with the tutor (one on-chain transaction on CKB).</span></li>
+            <li data-step="1"><span class="n">2</span><span>Channel is open. Session payments now move off-chain, instantly, with no per-payment chain fee.</span></li>
+            <li data-step="2"><span class="n">3</span><span>Every 10 seconds a micropayment ticks from student to tutor inside the channel.</span></li>
+            <li data-step="3"><span class="n">4</span><span>End anytime. The channel settles the final split on CKB — unused balance returns to the student.</span></li>
+          </ol>
+          <div class="controls">
+            <button class="btn" id="openBtn" type="button">Open channel</button>
+            <button class="btn mint" id="startBtn" type="button" disabled>Start session</button>
+            <button class="btn warn" id="pauseBtn" type="button" disabled>Pause</button>
+            <button class="btn danger" id="endBtn" type="button" disabled>End session</button>
+            <button class="btn ghost small" id="ffBtn" type="button" disabled title="For demo videos: jump to the next 10-second tick">⏩ +10s tick</button>
+          </div>
+          <div class="balance">
+            <div class="bal-labels"><span>Student <b id="studentBal">—</b></span><span>Tutor <b id="tutorBal">0.00 CKB</b></span></div>
+            <div class="bal-bar"><div class="bal-student" id="balStudent" style="width:100%"></div><div class="bal-tutor" id="balTutor" style="width:0%"></div></div>
+            <div class="legend" id="balLegend">Balance shifts inside the channel with every tick. Only the final split settles on-chain.</div>
+          </div>
+        </div>
+
+        <div class="card session-card">
+          <h3>Session</h3>
+          <div class="timer" id="timer">00:00</div>
+          <div class="timer-label" id="timerLabel">Pick a tutor, open the channel, then start.</div>
+          <div class="paid-live">
+            <div><b id="paidLive">0.00 CKB</b><span>paid to tutor</span></div>
+            <div><b id="leftLive">—</b><span>minutes left in channel</span></div>
+          </div>
+          <div class="tickbar"><i id="tickFill"></i></div>
+          <div class="legend" id="tickLabel">Next micropayment in 10s</div>
+          <div class="lowbal" id="lowBal" role="alert"></div>
+
+          <div class="chat">
+            <h3>Ask your doubt</h3>
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <div class="chat-row">
+              <input id="doubtInput" type="text" placeholder="Type your doubt…" aria-label="Type your doubt" disabled maxlength="300">
+              <button class="btn mint small" id="askBtn" type="button" disabled>Ask</button>
+            </div>
+            <p class="legend">Demo chat: tutor replies are simulated samples. In the product this is live video + whiteboard.</p>
+          </div>
+
+          <h3 style="margin-top:20px">Payment log</h3>
+          <div class="log" id="log" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="receipt" id="receipt" aria-live="polite">
+        <h3>Session receipt</h3>
+        <div class="rgrid">
+          <div><b id="rMinutes">0 min</b><span>billed time (after 2 free min)</span></div>
+          <div><b id="rPaid">0 CKB</b><span>total paid to tutor</span></div>
+          <div><b id="rTicks">0</b><span>micropayments</span></div>
+          <div><b id="rReturned" style="color:var(--mint)">0 CKB</b><span>unused balance back to you</span></div>
+        </div>
+        <p class="legend" id="rNote" style="margin-top:14px"></p>
+        <div class="controls"><button class="btn ghost small" id="againBtn" type="button">Run it again</button></div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>Connect a real Fiber testnet node (optional)</h3>
+        <p class="sub" style="margin-bottom:14px;font-size:.94rem">Run a Fiber node (<code>fnn</code>) on CKB testnet, fund it from the free testnet faucet, and paste its RPC URL. We call the real <code>node_info</code> JSON-RPC method — see <code>fiber-adapter.js</code> for <code>list_channels</code>, <code>new_invoice</code>, <code>send_payment</code> and <code>open_channel</code>.</p>
+        <div class="rpc">
+          <input id="rpcUrl" type="url" placeholder="http://127.0.0.1:8227" aria-label="Fiber RPC URL" autocomplete="off">
+          <button class="btn small" id="rpcBtn" type="button">Test node_info</button>
+        </div>
+        <div class="rpc-out" id="rpcOut" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2>Why this only works on Fiber</h2>
+    <p class="sub">A 10-second slice of tutoring costs very little. That payment is too small for every rail students have today — and exactly the size Fiber channels were built for.</p>
+    <div class="grid3">
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb454" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></div><h3>Cards &amp; UPI minimums kill it</h3><p>Payment gateways charge fixed fees and enforce minimums. Charging a tiny amount every 10 seconds loses money on every tick, so platforms force monthly subscriptions instead.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></div><h3>On-chain per tick is too slow &amp; costly</h3><p>Settling every 10-second payment on a blockchain means a fee and a confirmation wait per tick. The lesson would spend more time paying than learning.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#00d4a6" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div><h3>Fiber channels fit perfectly</h3><p>One on-chain transaction opens the channel. Thousands of instant, near-zero-fee micropayments flow inside it. One final settlement closes it. Pay-per-minute becomes real.</p></div>
+    </div>
+  </section>
+
+  <section id="market">
+    <h2>The market</h2>
+    <p class="sub">Many Indian students need help with one doubt tonight — not a year-long coaching package. Freelance tutors, meanwhile, often wait weeks to get paid by platforms.</p>
+    <div class="grid2">
+      <div class="feature"><h3>The problem</h3><ul>
+        <li>Coaching subscriptions often cost ₹500–₹2,000/month; most students use a fraction.</li>
+        <li>A single doubt at 11 pm before an exam has no affordable product today.</li>
+        <li>Tutors on marketplaces face high commissions and slow payouts.</li>
+      </ul></div>
+      <div class="feature"><h3>Who it's for</h3><ul>
+        <li><b>Students (Class 9–12, JEE/NEET, college):</b> pay a small per-minute price, only while learning.</li>
+        <li><b>Freelance tutors:</b> earn per minute, settled instantly, no monthly payout cycle.</li>
+        <li><b>Later:</b> music, language, coding and fitness coaches — any live 1:1 minute.</li>
+      </ul></div>
+    </div>
+    <div class="feature" style="margin-top:16px"><h3>Pricing</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Subject</th><th>Tutor rate</th><th>10-min doubt<br>(first 2 min free)</th><th>Full 1-hour booking</th><th>Kept if you stop at 10 min</th></tr>
+        <tr><td>School Maths / Science</td><td>12 CKB/min<br><span class="inr">≈ ₹1.3/min</span></td><td>96 CKB <span class="inr">≈ ₹11</span></td><td>720 CKB <span class="inr">≈ ₹79</span></td><td>624 CKB</td></tr>
+        <tr><td>JEE Physics / Chemistry</td><td>20 CKB/min<br><span class="inr">≈ ₹2.2/min</span></td><td>160 CKB <span class="inr">≈ ₹18</span></td><td>1,200 CKB <span class="inr">≈ ₹132</span></td><td>1,040 CKB</td></tr>
+        <tr><td>Coding / DSA</td><td>25 CKB/min<br><span class="inr">≈ ₹2.8/min</span></td><td>200 CKB <span class="inr">≈ ₹22</span></td><td>1,500 CKB <span class="inr">≈ ₹165</span></td><td>1,300 CKB</td></tr>
+      </table></div>
+      <p><b>CKB ≈ ₹0.11</b> (checked 13 Dec 2026, CoinMarketCap / Goodreturns). So 12 CKB is roughly ₹1.3 — a 10-minute school doubt costs about ₹11, not a ₹500–₹2,000 monthly package. CKB's price moves a lot, so treat every rupee figure here as an estimate, not a fixed price. The production app quotes the rupee price first and locks it for your session, so a price swing mid-lesson never changes what you pay.</p>
+      <p><span class="free-badge">First 2 minutes free</span> for every new student — try it in the demo above: the first 12 ticks charge ₹0. After that, you pay only per 10-second tick.</p>
+      <p><b>Platform margin: 5%.</b> The tutor keeps 95% of every tick; FiberMinute takes 5% for routing, verification and support. No subscription, no listing fee for tutors. Example: a 160 CKB session pays the tutor 152 CKB and the platform 8 CKB.</p>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="feature"><h3>Go-to-market</h3><ul>
+        <li>Free first 2 minutes for every new student (live in the demo above) — the channel makes trials cheap.</li>
+        <li>Tutor-led growth: every tutor shares their per-minute link on WhatsApp/YouTube.</li>
+        <li>Exam-season doubt rooms (board/JEE/NEET weeks) where urgency is highest.</li>
+        <li>Campus ambassador tutors in tier-2/3 cities where coaching is scarcest.</li>
+      </ul></div>
+      <div class="feature"><h3>Why now</h3><ul>
+        <li>Fiber brings Lightning-style channels to CKB with a JS SDK (@ckb-ccc/fiber).</li>
+        <li>Students already live on UPI-speed expectations: instant or nothing.</li>
+        <li>Per-minute pricing is proven in adjacent markets (astrology, therapy, legal calls) — education is next.</li>
+      </ul></div>
+    </div>
+  </section>
+
+
+  <section id="trust">
+    <h2>Trust &amp; safety</h2>
+    <p class="sub">Students pay strangers by the minute, so trust cannot be an afterthought. These rules are part of the product design, not fine print.</p>
+    <div class="grid3">
+      <div class="feature"><h3>Verified tutors only</h3><ul>
+        <li>Government ID check (Aadhaar/PAN) before a tutor can take a paid session.</li>
+        <li>Qualification proof for the subject they teach (degree, exam rank, or a passed subject test).</li>
+        <li>Rating after every session; tutors below 4.0 over their last 20 sessions are paused and reviewed.</li>
+        <li>Profile shows verified badges, subjects, total doubts solved and rating — sample profiles in this demo are labelled “Sample”.</li>
+      </ul></div>
+      <div class="feature"><h3>If the connection drops</h3><ul>
+        <li>Payments only tick while both sides are connected. Disconnect = clock and ticks stop automatically.</li>
+        <li>You never pay for minutes you did not receive. The unused locked balance returns to you on settlement.</li>
+        <li>Reconnect within 10 minutes and the same channel resumes — no new lock, no double charge.</li>
+        <li>Dispute? The session log (ticks, timestamps, chat) is the record. Support reviews it and can refund ticks from the platform's 5% margin pool.</li>
+      </ul></div>
+      <div class="feature"><h3>No-show &amp; misuse rules</h3><ul>
+        <li><b>Tutor no-show:</b> if the tutor does not join within 2 minutes, the channel closes, you pay ₹0, and the tutor gets a strike. Three strikes = removal.</li>
+        <li><b>Student no-show / fake doubt:</b> the first 2 free minutes are once per verified student account. Repeated trial abuse loses the free trial.</li>
+        <li><b>Either side can end anytime.</b> Ending early is never penalised — you only ever pay for ticks already delivered.</li>
+        <li>Abusive behaviour in chat ends the session instantly and is reviewed before the next booking.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <h2>How it works under the hood</h2>
+    <p class="sub">One on-chain lock, thousands of off-chain ticks, one final settlement. Source code: <a href="https://github.com/rjrajput-web3/fiber-minute" target="_blank" rel="noopener">github.com/rjrajput-web3/fiber-minute</a></p>
+    <div class="arch" role="img" aria-label="Architecture: student wallet locks CKB into a Fiber payment channel, micropayments tick to the tutor every 10 seconds, final split settles on CKB">
+      <div class="box"><b>Student wallet</b><span>Locks CKB once<br>(one CKB transaction)</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><b>Fiber payment channel</b><span>Off-chain ticks every 10s<br>near-zero fee, instant</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><b>Tutor</b><span>Paid per tick, 95% share<br>platform margin 5%</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><b>CKB settlement</b><span>Final split on-chain<br>unused balance returns</span></div>
+    </div>
+    <div class="feature"><h3>What's real vs simulated in this demo</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Part</th><th>Status</th></tr>
+        <tr><td>Channel flow, 10-second ticks, free first 2 minutes, pause/end, receipt</td><td>Working in your browser (simulated payments, clearly labelled)</td></tr>
+        <tr><td>Tutor profiles and chat replies</td><td>Sample data, labelled “Sample” — no real tutors yet</td></tr>
+        <tr><td>Fiber RPC adapter (<code>fiber-adapter.js</code>: node_info, list_channels, open_channel, new_invoice, send_payment)</td><td>Real JSON-RPC client — connect a Fiber testnet node above to test it live</td></tr>
+        <tr><td>Real CKB settlement between student and tutor</td><td>Not yet — next step is testnet sessions via @ckb-ccc/fiber</td></tr>
+        <tr><td>Rupee pricing</td><td>Estimate at 1 CKB ≈ ₹0.11 (13 Dec 2026); production quotes and locks a rupee price per session</td></tr>
+      </table></div>
+      <p><b>The honest blocker:</b> running a Fiber node (<code>fnn</code>) is too heavy for a freelance tutor's phone. So tutors will not run nodes. FiberMinute will run hosted LSP (Lightning Service Provider) nodes and give tutors a simple wallet view — the tutor just teaches and sees ticks arrive, while the LSP handles channel liquidity and routing for the 5% margin. Students likewise get a hosted wallet with a rupee on-ramp, so nobody has to manage node software to learn for 10 minutes.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <p class="sub">The questions every student and judge asks first.</p>
+    <details><summary>What is Fiber, in simple words?</summary><p>Fiber is a payment-channel network on Nervos CKB, like the Lightning Network on Bitcoin. You lock money once, then tiny payments flow instantly inside the channel with near-zero fees. Only the opening and the final settlement touch the blockchain. That is what makes paying every 10 seconds possible.</p></details>
+    <details><summary>Do I need a crypto wallet?</summary><p>Not in the final product. Students will top up in rupees (UPI) into a hosted wallet and see prices in rupees; Fiber and CKB stay under the hood. In this hackathon demo, payments are simulated in your browser and no wallet is needed at all.</p></details>
+    <details><summary>How do refunds work?</summary><p>Unused locked balance always returns to you when the channel settles — that is built into the channel, not a favour. If a tutor no-shows or the connection drops, ticks stop and you pay nothing for undelivered minutes. For disputes, the tick-by-tick session log is reviewed and wrongly charged ticks are refunded.</p></details>
+    <details><summary>What does it actually cost?</summary><p>First 2 minutes free. After that, school subjects are 12 CKB/min (≈ ₹1.3/min at 1 CKB ≈ ₹0.11 on 13 Dec 2026), JEE 20 CKB/min (≈ ₹2.2/min), coding 25 CKB/min (≈ ₹2.8/min). A 10-minute doubt is roughly ₹11–₹22. CKB's price is volatile, so the production app quotes and locks a rupee price before your session starts.</p></details>
+    <details><summary>How much does the platform take?</summary><p>5% of each tick. The tutor keeps 95%. There is no subscription for students and no listing fee for tutors.</p></details>
+    <details><summary>Are the tutors on this page real?</summary><p>No — the three profiles are labelled samples for the demo. In the product, tutors pass ID and qualification checks and carry a public rating before taking paid sessions.</p></details>
+  </section>
+
+  <section id="roadmap">
+    <h2>Roadmap</h2>
+    <p class="sub">From hackathon demo to a product students open the night before an exam.</p>
+    <div class="road">
+      <div class="feature"><b class="tag">Now · Hackathon</b><h3>Working demo</h3><p>Channel flow, 10-second ticks, doubt chat, receipt, and a real Fiber RPC adapter for testnet nodes.</p></div>
+      <div class="feature"><b class="tag">Next</b><h3>Real testnet sessions</h3><p>Tutor runs a Fiber node (or LSP), student wallet opens a channel via @ckb-ccc/fiber, ticks settle as real invoices.</p></div>
+      <div class="feature"><b class="tag">Then</b><h3>Live classroom</h3><p>Built-in video + whiteboard, tutor discovery, ratings, and rupee on-ramp so students never see crypto plumbing.</p></div>
+      <div class="feature"><b class="tag">Later</b><h3>Every live minute</h3><p>Language, music, fitness and mentorship — one per-minute channel engine for all 1:1 expertise.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>FiberMinute — pay per minute, learn without a subscription. Built for the Fiber Network product hackathon.</span>
+  <span>Demo mode simulates payments locally · <a href="https://github.com/rjrajput-web3/fiber-minute" target="_blank" rel="noopener">Source code</a> · <a href="https://www.fiber.world/docs" target="_blank" rel="noopener">Fiber docs</a></span>
+</div></footer>
+
+<div class="sticky-bar" id="stickyBar">
+  <b id="stickyTimer">00:00</b><span id="stickyPaid">0.00 CKB</span>
+  <button class="btn warn small" id="stickyPause" type="button">Pause</button>
+</div>
+
+<script src="fiber-adapter.js"></script>
+<script>
+"use strict";
+const TUTORS=[
+ {id:"ananya",name:"Ananya Sharma",subject:"JEE Physics · Class 11–12",rate:20,rating:"4.9",lessons:"2,300+ doubts",color:"linear-gradient(135deg,#7c5cff,#b04dff)",initials:"AS",
+  reply:"Good question. Start from the free-body diagram: list every force, pick one direction as positive, then write F = ma for each block separately. Share the numbers and we will solve it step by step."},
+ {id:"rohan",name:"Rohan Verma",subject:"Maths · Class 9–10 Boards",rate:12,rating:"4.8",lessons:"3,100+ doubts",color:"linear-gradient(135deg,#00b98c,#00d4a6)",initials:"RV",
+  reply:"Let's break it down. Write what is given and what you must find, then pick the formula that connects them. Try the first substitution yourself and show me your working."},
+ {id:"priya",name:"Priya Nair",subject:"Coding & DSA · College",rate:25,rating:"5.0",lessons:"1,450+ doubts",color:"linear-gradient(135deg,#ff8a3d,#ffb454)",initials:"PN",
+  reply:"Think about the brute force first, then ask what work repeats. That repeated part is what a hash map or two pointers removes. Tell me your current approach and its time complexity."},
+];
+const BUDGET_MINUTES=[10,20,30];
+const MIN_CHANNEL_CKB=500; // Fiber testnet minimum channel size
+const TICK_SECONDS=10;
+const FREE_TICKS=12; // first 2 minutes free (12 x 10s ticks)
+const CKB_INR=0.11; // approx, checked 13 Dec 2026 (CoinMarketCap/Goodreturns)
+let tutor=TUTORS[0], budgetMinutes=20;
+let state="idle"; // idle|opening|open|running|paused|ended
+let capacity=0, elapsed=0, ticks=0, paid=0;
+let timerId=null, startedAt=0, elapsedBefore=0;
+
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toFixed(2);
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+const lockAmount=()=>Math.max(MIN_CHANNEL_CKB, tutor.rate*budgetMinutes);
+const tickAmount=()=>tutor.rate*TICK_SECONDS/60;
+
+function renderTutors(){
+  const locked=state!=="idle"&&state!=="ended";
+  $("tutors").innerHTML=TUTORS.map(t=>`
+   <button type="button" class="tutor ${t.id===tutor.id?"selected":""}" data-id="${t.id}" ${locked?"disabled":""} aria-pressed="${t.id===tutor.id}">
+     <span class="check" aria-hidden="true">✓</span>
+     <div class="avatar" style="background:${t.color}">${t.initials}</div>
+     <h3>${t.name}<span class="sample-tag">SAMPLE</span></h3><div class="subj">${t.subject}</div>
+     <div class="meta"><span class="rate">${t.rate} CKB <small>/ min · ≈ ₹${(t.rate*CKB_INR).toFixed(1)}/min</small></span><span class="stars">★ ${t.rating}</span></div>
+     <div class="meta"><span class="online">● Online now</span><span class="subj">${t.lessons}</span></div>
+   </button>`).join("");
+  document.querySelectorAll(".tutor").forEach(el=>el.addEventListener("click",()=>{
+    if(state==="ended") resetAll();
+    tutor=TUTORS.find(t=>t.id===el.dataset.id);
+    renderTutors(); renderBudgets(); updateLabels(); renderBalances();
+  }));
+}
+function renderBudgets(){
+  const locked=state!=="idle"&&state!=="ended";
+  $("budgets").innerHTML=BUDGET_MINUTES.map(m=>{
+    const lock=Math.max(MIN_CHANNEL_CKB,tutor.rate*m);
+    return `<button type="button" class="budget ${m===budgetMinutes?"selected":""}" data-min="${m}" ${locked?"disabled":""} aria-pressed="${m===budgetMinutes}">
+      <b>${m} minutes</b><span>lock ${lock.toLocaleString("en-IN")} CKB</span></button>`;
+  }).join("");
+  document.querySelectorAll(".budget").forEach(el=>el.addEventListener("click",()=>{
+    if(state==="ended") resetAll();
+    budgetMinutes=+el.dataset.min;
+    renderBudgets(); updateLabels(); renderBalances();
+  }));
+  const lock=lockAmount(), covers=lock/tutor.rate;
+  $("budgetNote").textContent=
+    `You lock ${lock.toLocaleString("en-IN")} CKB once (Fiber channels need at least ${MIN_CHANNEL_CKB} CKB). `+
+    `At ${tutor.rate} CKB/min that covers about ${Math.floor(covers)} minutes with ${tutor.name.split(" ")[0]}. `+
+    `Whatever you do not use comes back to you when the channel settles.`;
+  $("stepLock").innerHTML=`Student locks <b>${lock.toLocaleString("en-IN")} CKB</b> into a Fiber payment channel with the tutor (one on-chain transaction on CKB).`;
+  if(state==="idle") $("openBtn").textContent=`Open channel · lock ${lock.toLocaleString("en-IN")} CKB`;
+  $("nextLine").innerHTML=`<b>What happens next:</b> you lock <b>${lock.toLocaleString("en-IN")} CKB (≈ ₹${Math.round(lock*CKB_INR)})</b> once. `+
+    `The <b>first 2 minutes are free</b>. After that, <b>${fmt(tickAmount())} CKB</b> is deducted every 10 seconds, only while the session runs. `+
+    `Pause or end anytime — unused balance comes back to you.`;
+}
+function setStep(n){
+  document.querySelectorAll("#steps li").forEach(li=>{
+    const i=+li.dataset.step;
+    li.classList.toggle("done",i<n); li.classList.toggle("active",i===n);
+    li.querySelector(".n").textContent=i<n?"✓":String(i+1);
+  });
+}
+function updateLabels(){
+  $("timerLabel").textContent =
+    state==="running"?`Live with ${tutor.name} · ${tutor.rate} CKB/min · ${fmt(tickAmount())} CKB every 10s`:
+    state==="paused"?"Paused — no payments while paused. Your balance is safe.":
+    state==="opening"?"Opening your Fiber channel…":
+    state==="open"?`Channel open with ${tutor.name}. Press Start when ready.`:
+    state==="ended"?"Session ended. Receipt below.":
+    `Selected: ${tutor.name} · ${tutor.rate} CKB/min. Open a channel to begin.`;
+}
+function renderBalances(){
+  const cap=state==="idle"?lockAmount():capacity;
+  $("studentBal").textContent=fmt(Math.max(0,cap-paid))+" CKB";
+  $("tutorBal").textContent=fmt(paid)+" CKB";
+  $("balStudent").style.width=(cap?Math.max(0,(cap-paid)/cap*100):100)+"%";
+  $("balTutor").style.width=(cap?Math.min(100,paid/cap*100):0)+"%";
+  $("balLegend").textContent=`Channel capacity ${cap.toLocaleString("en-IN")} CKB · balance shifts inside the channel with every tick · only the final split settles on-chain.`;
+  $("paidLive").textContent=fmt(paid)+" CKB";
+  const leftMin=cap?Math.max(0,(cap-paid)/tutor.rate):0;
+  $("leftLive").textContent=(state==="idle"?"—":leftMin.toFixed(1));
+  const low=(state==="running"||state==="paused")&&leftMin<2&&leftMin>0;
+  $("lowBal").classList.toggle("show",low);
+  if(low) $("lowBal").textContent=`Channel balance is running low — about ${leftMin.toFixed(1)} minutes left. The session ends automatically when the locked balance runs out; you are never charged beyond what you locked.`;
+  $("stickyPaid").textContent=fmt(paid)+" CKB";
+}
+function renderTimer(){
+  $("timer").textContent=mmss(elapsed);
+  $("stickyTimer").textContent=mmss(elapsed);
+  const into=elapsed%TICK_SECONDS;
+  $("tickFill").style.width=((state==="running"||state==="paused")?(into/TICK_SECONDS*100):0)+"%";
+  $("tickLabel").textContent=
+    state==="running"?(ticks<FREE_TICKS?`Free trial — ${FREE_TICKS-ticks} free ticks left, then ${fmt(tickAmount())} CKB every 10s`:`Next micropayment in ${TICK_SECONDS-into}s · ${fmt(tickAmount())} CKB`):
+    state==="paused"?`Paused at ${into}s into the next tick — resume to continue`:
+    "Next micropayment in 10s";
+}
+function addTick(){
+  const remaining=capacity-paid;
+  if(remaining<=0){ endSession(); return; }
+  ticks++;
+  const free=ticks<=FREE_TICKS;
+  const amount=free?0:Math.min(tickAmount(),remaining);
+  paid+=amount;
+  const row=document.createElement("div"); row.className="pay";
+  row.innerHTML=free
+    ?`<span>Tick #${ticks} · ${mmss(elapsed)} · free trial minute<br><code>simulated tick · demo-${String(ticks).padStart(3,"0")}</code></span><b style="color:var(--amber)">FREE · 0.00 CKB</b>`
+    :`<span>Tick #${ticks} · ${mmss(elapsed)} · 10 seconds<br><code>simulated tick · demo-${String(ticks).padStart(3,"0")}</code></span><b>+${fmt(amount)} CKB</b>`;
+  $("log").prepend(row); renderBalances();
+  if(paid>=capacity) endSession();
+}
+function setControls(){
+  $("openBtn").disabled=!(state==="idle"||state==="ended");
+  if(state==="ended") $("openBtn").textContent="Open a new channel";
+  $("startBtn").disabled=!(state==="open"||state==="paused");
+  $("startBtn").textContent=state==="paused"?"Resume session":"Start session";
+  $("pauseBtn").disabled=state!=="running";
+  $("endBtn").disabled=!(state==="running"||state==="paused");
+  $("ffBtn").disabled=state!=="running";
+  const canAsk=state==="running"||state==="paused";
+  $("doubtInput").disabled=!canAsk; $("askBtn").disabled=!canAsk;
+  const sticky=state==="running"||state==="paused";
+  $("stickyBar").classList.toggle("show",sticky);
+  document.body.classList.toggle("has-sticky",sticky);
+  $("stickyPause").textContent=state==="paused"?"Resume":"Pause";
+  renderTutors(); renderBudgets(); updateLabels(); renderTimer(); renderBalances();
+}
+function resetAll(){
+  state="idle"; elapsed=0; elapsedBefore=0; ticks=0; paid=0; capacity=0;
+  clearInterval(timerId);
+  $("log").innerHTML=""; $("chatLog").innerHTML="";
+  $("receipt").classList.remove("show");
+  setStep(-1);
+}
+$("openBtn").addEventListener("click",()=>{
+  if(state==="ended") resetAll();
+  capacity=lockAmount();
+  state="opening"; setControls(); setStep(0);
+  $("openBtn").textContent="Opening channel on CKB… (simulated)";
+  setTimeout(()=>{ if(state!=="opening")return; setStep(1); $("openBtn").textContent="Confirming funding transaction… (simulated)"; },900);
+  setTimeout(()=>{
+    if(state!=="opening")return;
+    state="open"; setStep(2);
+    $("openBtn").textContent=`✓ Channel open · ${capacity.toLocaleString("en-IN")} CKB locked`;
+    const row=document.createElement("div"); row.className="pay";
+    row.innerHTML=`<span>Channel opened with ${tutor.name}<br><code>simulated channel · demo mode</code></span><b>${fmt(capacity)} CKB</b>`;
+    $("log").prepend(row); setControls();
+  },1900);
+});
+function startClock(){
+  startedAt=Date.now();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    if(state!=="running")return;
+    const now=elapsedBefore+Math.floor((Date.now()-startedAt)/1000);
+    if(now>elapsed){
+      const prevTicks=Math.floor(elapsed/TICK_SECONDS);
+      elapsed=now;
+      const dueTicks=Math.floor(elapsed/TICK_SECONDS);
+      for(let i=prevTicks;i<dueTicks&&state==="running";i++) addTick();
+      renderTimer();
+    }
+  },250);
+}
+$("startBtn").addEventListener("click",()=>{
+  state="running"; setStep(2); setControls(); startClock();
+  $("doubtInput").focus({preventScroll:true});
+});
+function pauseSession(){
+  if(state==="running"){ elapsedBefore=elapsed; state="paused"; }
+  else if(state==="paused"){ state="running"; startClock(); }
+  setControls();
+}
+$("pauseBtn").addEventListener("click",pauseSession);
+$("stickyPause").addEventListener("click",pauseSession);
+$("ffBtn").addEventListener("click",()=>{
+  if(state!=="running")return;
+  elapsed=(Math.floor(elapsed/TICK_SECONDS)+1)*TICK_SECONDS;
+  elapsedBefore=elapsed; startedAt=Date.now();
+  addTick(); renderTimer();
+});
+function endSession(){
+  if(state==="ended"||state==="idle"||state==="opening")return;
+  state="ended"; clearInterval(timerId); setStep(4);
+  const billedMinutes=Math.max(0,ticks-FREE_TICKS)*TICK_SECONDS/60;
+  const freeMinutes=Math.min(ticks,FREE_TICKS)*TICK_SECONDS/60;
+  const returned=Math.max(0,capacity-paid); paid=Math.round(paid*100)/100;
+  const hourCost=tutor.rate*60;
+  $("rMinutes").textContent=billedMinutes.toFixed(1)+" min";
+  $("rPaid").textContent=fmt(paid)+" CKB";
+  $("rTicks").textContent=ticks;
+  $("rReturned").textContent=fmt(returned)+" CKB";
+  $("rNote").textContent=ticks===0
+    ?`You ended before the first 10-second tick, so you paid nothing. All ${fmt(capacity)} CKB locked in the channel returns to you on settlement.`
+    :paid===0
+    ?`Your whole session was inside the free first 2 minutes, so you paid nothing. All ${fmt(capacity)} CKB locked in the channel returns to you on settlement.`
+    :`You got ${freeMinutes.toFixed(1)} free minutes, then were billed for ${billedMinutes.toFixed(1)} minutes with ${tutor.name} (${ticks} ticks of 10 seconds, first ${FREE_TICKS} free). `+
+     `Booking a full fixed hour would have cost ${hourCost.toLocaleString("en-IN")} CKB whether you used it or not. `+
+     `${fmt(returned)} CKB of your locked balance was never spent and returns to you when the channel settles on CKB.`;
+  $("receipt").classList.add("show"); setControls();
+  $("receipt").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("endBtn").addEventListener("click",endSession);
+$("againBtn").addEventListener("click",()=>{ resetAll(); setControls(); });
+
+function askDoubt(){
+  const input=$("doubtInput"), q=input.value.trim();
+  if(!q||(state!=="running"&&state!=="paused"))return;
+  input.value="";
+  const me=document.createElement("div"); me.className="msg me";
+  me.textContent=q;
+  const tag=document.createElement("small"); tag.textContent="You · "+mmss(elapsed);
+  me.appendChild(tag); $("chatLog").appendChild(me);
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+  setTimeout(()=>{
+    const reply=document.createElement("div"); reply.className="msg tutor-msg";
+    reply.textContent=tutor.reply;
+    const t2=document.createElement("small");
+    t2.textContent=tutor.name+" · simulated reply in demo mode";
+    reply.appendChild(t2); $("chatLog").appendChild(reply);
+    $("chatLog").scrollTop=$("chatLog").scrollHeight;
+  },1100);
+}
+$("askBtn").addEventListener("click",askDoubt);
+$("doubtInput").addEventListener("keydown",e=>{ if(e.key==="Enter") askDoubt(); });
+
+$("rpcBtn").addEventListener("click",async()=>{
+  const url=$("rpcUrl").value.trim(), out=$("rpcOut");
+  out.hidden=false;
+  if(!url){ out.textContent="Enter your Fiber node RPC URL first (e.g. http://127.0.0.1:8227). Without it, the demo stays in simulated mode."; return; }
+  out.textContent="Calling node_info on "+url+" …";
+  try{
+    const adapter=new FiberAdapter(url);
+    const info=await adapter.nodeInfo();
+    out.textContent="✓ Real Fiber node responded (node_info):\n"+JSON.stringify(info,null,2);
+    $("modeBadge").innerHTML='<span class="dot"></span> Fiber node connected';
+  }catch(e){
+    out.textContent="✗ Could not reach a Fiber node at "+url+"\n"+e.message+"\n\nCheck: node is running (fnn), RPC port is correct, and CORS/network allows this page to reach it. Demo mode remains active — no payment was faked.";
+  }
+});
+
+/* Hero preview counter (illustration only, clearly labelled Preview) */
+(function(){
+  let s=0; const rate=20;
+  setInterval(()=>{
+    s+=10;
+    if(s>600){ s=0; }
+    $("vizTimer").textContent=mmss(s);
+    $("vizPaid").textContent=fmt(s/60*rate)+" CKB";
+  },3200);
+})();
+
+setStep(-1); setControls();
+</script>
+</body>
+</html>
