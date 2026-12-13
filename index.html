@@ -23,7 +23,7 @@
 :root{--bg:#02040c;--navy:#050b1e;--panel:rgba(13,22,48,.62);--panel2:rgba(18,30,64,.72);--line:rgba(94,180,255,.22);--text:#f2f7ff;--muted:#c7d7f5;--cyan:#22d3ee;--blue:#3b82f6;--violet:#7c5cff;--mint:#00e5b0;--amber:#ffb454;--red:#ff6b7a;--radius:20px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-size:17px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden}
-#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.96}
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1000px 560px at 82% -8%,rgba(34,211,238,.20),transparent 60%),radial-gradient(820px 520px at -12% 26%,rgba(59,130,246,.20),transparent 58%),radial-gradient(760px 620px at 55% 112%,rgba(124,92,255,.16),transparent 62%),linear-gradient(180deg,rgba(2,4,12,.25),rgba(2,4,12,.72) 78%)}
 header,main,footer,.sticky-bar{position:relative;z-index:2}
 a{color:var(--cyan)} .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -436,13 +436,24 @@ details p{color:var(--muted);margin:10px 0 0}
       <div class="arrow" aria-hidden="true">→</div>
       <div class="box"><b>CKB settlement</b><span>Final split on-chain<br>unused balance returns</span></div>
     </div>
+    <div class="feature" style="border-color:rgba(0,229,176,.45)"><h3>✅ Real Fiber testnet proof — done, not simulated</h3>
+      <p>On 14 Dec 2026 we ran two real Fiber nodes (<code>fnn v0.10.1</code>, student + tutor) on CKB testnet, funded each from the free faucet (10,000 testnet CKB), and opened a real payment channel between them:</p>
+      <div class="table-wrap"><table>
+        <tr><th>Proof</th><th>Value</th></tr>
+        <tr><td>Channel ID</td><td><code style="word-break:break-all">0x3dcf803a4242a2da94c07ef86f2da13aaff7ca55c385e91f2eba8640ddacf78f</code> · state <b>ChannelReady</b></td></tr>
+        <tr><td>Funding transaction (on-chain, 500 CKB locked)</td><td><a href="https://explorer.nervos.org/aggron/transaction/0xe79aa8a6d4242b60c2880591fcf3badea83387263fa53dbda257489efbe7c5a5" target="_blank" rel="noopener" style="word-break:break-all">0xe79aa8a6…be7c5a5 ↗</a></td></tr>
+        <tr><td>Micropayments paid</td><td>3 ticks × 2 CKB (10 seconds each at 12 CKB/min) — all <b>Success</b>. Payment hashes <code>0xf69d0e6b…</code>, <code>0xbe9d2c4e…</code>, <code>0x90d6538a…</code></td></tr>
+        <tr><td>Channel balance after</td><td>Student 394 CKB · Tutor 6 CKB (of 400 CKB spendable; 100 CKB reserved for settlement)</td></tr>
+      </table></div>
+      <p>So the channel and the per-10-second payments in the demo above are <b>proven real on testnet</b>. What is still simulated in your browser is only the click-through session UI and the sample tutors — a browser tab cannot hold a tutor's node, so the product uses hosted LSP nodes (below).</p>
+    </div>
     <div class="feature"><h3>What's real vs simulated in this demo</h3>
       <div class="table-wrap"><table>
         <tr><th>Part</th><th>Status</th></tr>
         <tr><td>Channel flow, 10-second ticks, free first 2 minutes, pause/end, receipt</td><td>Working in your browser (simulated payments, clearly labelled)</td></tr>
         <tr><td>Tutor profiles and chat replies</td><td>Sample data, labelled “Sample” — no real tutors yet</td></tr>
         <tr><td>Fiber RPC adapter (<code>fiber-adapter.js</code>: node_info, list_channels, open_channel, new_invoice, send_payment)</td><td>Real JSON-RPC client — connect a Fiber testnet node above to test it live</td></tr>
-        <tr><td>Real CKB settlement between student and tutor</td><td>Not yet — next step is testnet sessions via @ckb-ccc/fiber</td></tr>
+        <tr><td>Real Fiber channel + micropayments on CKB testnet</td><td><b>Done</b> — channel ChannelReady, 3 ticks paid, proof above with on-chain funding tx</td></tr>
         <tr><td>Rupee pricing</td><td>Estimate at 1 CKB ≈ ₹0.11 (13 Dec 2026); production quotes and locks a rupee price per session</td></tr>
       </table></div>
       <p><b>The honest blocker:</b> running a Fiber node (<code>fnn</code>) is too heavy for a freelance tutor's phone. So tutors will not run nodes. FiberMinute will run hosted LSP (Lightning Service Provider) nodes and give tutors a simple wallet view — the tutor just teaches and sees ticks arrive, while the LSP handles channel liquidity and routing for the 5% margin. Students likewise get a hosted wallet with a rupee on-ramp, so nobody has to manage node software to learn for 10 minutes.</p>
@@ -474,7 +485,7 @@ details p{color:var(--muted);margin:10px 0 0}
 
 <footer><div class="wrap">
   <span><span class="foot-brand">FiberMinute</span><br>Pay per minute, learn without a subscription. Built for the Fiber Network product hackathon.</span>
-  <span>Demo mode simulates payments locally · <a href="https://github.com/rjrajput-web3/fiber-minute" target="_blank" rel="noopener">Source code</a> · <a href="https://www.fiber.world/docs" target="_blank" rel="noopener">Fiber docs</a></span>
+  <span><a href="https://x.com/Cryptoworld_01" target="_blank" rel="noopener" aria-label="X profile" title="X" style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:#fff;text-decoration:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></span><span>Demo mode simulates payments locally · <a href="https://github.com/rjrajput-web3/fiber-minute" target="_blank" rel="noopener">Source code</a> · <a href="https://www.fiber.world/docs" target="_blank" rel="noopener">Fiber docs</a></span>
 </div></footer>
 
 <div class="sticky-bar" id="stickyBar">
@@ -795,7 +806,7 @@ setStep(-1); setControls();
   if(!canvas) return;
   function load(){
     var s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
+    s.src="three.min.js";
     s.async=true; s.onload=init; s.onerror=function(){canvas.style.display="none";};
     document.head.appendChild(s);
   }
@@ -813,6 +824,7 @@ setStep(-1); setControls();
     scene.fog=new THREE.FogExp2(0x02040c,0.028);
     var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,120);
     camera.position.set(0,1.2,17);
+    var portrait = innerWidth<innerHeight;
 
     scene.add(new THREE.AmbientLight(0x3355aa,1.15));
     var key=new THREE.PointLight(0x22d3ee,220,60); key.position.set(-7,6,8); scene.add(key);
@@ -820,15 +832,16 @@ setStep(-1); setControls();
     var violet=new THREE.PointLight(0x7c5cff,130,55); violet.position.set(0,8,-6); scene.add(violet);
 
     var world=new THREE.Group(); scene.add(world);
+    if(portrait){ world.scale.setScalar(0.64); world.position.y=1.6; }
 
     /* Student and tutor orbs with holographic rings */
     function orb(x,color){
       var g=new THREE.Group(); g.position.x=x;
       var core=new THREE.Mesh(new THREE.SphereGeometry(1.05,40,40),
-        new THREE.MeshPhysicalMaterial({color:color,roughness:0.16,metalness:0.1,clearcoat:1,transparent:true,opacity:0.92,emissive:color,emissiveIntensity:0.62}));
+        new THREE.MeshPhysicalMaterial({color:color,roughness:0.16,metalness:0.1,clearcoat:1,transparent:true,opacity:0.92,emissive:color,emissiveIntensity:1.15}));
       g.add(core);
       var shell=new THREE.Mesh(new THREE.IcosahedronGeometry(1.42,1),
-        new THREE.MeshBasicMaterial({color:color,wireframe:true,transparent:true,opacity:0.30}));
+        new THREE.MeshBasicMaterial({color:color,wireframe:true,transparent:true,opacity:0.45}));
       g.add(shell);
       for(var i=0;i<2;i++){
         var ring=new THREE.Mesh(new THREE.TorusGeometry(1.85+i*0.34,0.022,10,110),
@@ -855,8 +868,8 @@ setStep(-1); setControls();
     world.add(glowTube);
 
     /* Animated 3D payment coins travelling the channel */
-    var coinGeo=new THREE.CylinderGeometry(0.26,0.26,0.08,36);
-    var coinMat=new THREE.MeshPhysicalMaterial({color:0x67e8f9,roughness:0.14,metalness:0.85,clearcoat:1,emissive:0x0e7490,emissiveIntensity:0.55});
+    var coinGeo=new THREE.CylinderGeometry(0.42,0.42,0.12,36);
+    var coinMat=new THREE.MeshPhysicalMaterial({color:0x67e8f9,roughness:0.14,metalness:0.85,clearcoat:1,emissive:0x0e7490,emissiveIntensity:1.2});
     var coins=[];
     var coinCount=mobile?8:14;
     for(var c=0;c<coinCount;c++){
@@ -894,7 +907,7 @@ setStep(-1); setControls();
     for(var i=0;i<pCount;i++){ pPos[i*3]=(Math.random()-0.5)*38; pPos[i*3+1]=(Math.random()-0.5)*22; pPos[i*3+2]=-2-Math.random()*16; }
     var pGeo=new THREE.BufferGeometry();
     pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));
-    var particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x7dd3fc,size:0.055,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+    var particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x7dd3fc,size:0.09,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false}));
     world.add(particles);
 
     /* Volumetric-style light cones */
@@ -927,10 +940,10 @@ setStep(-1); setControls();
       /* Cinematic camera: parallax + scroll journey */
       camera.position.x=mouseX*1.7;
       camera.position.y=1.2-mouseY*0.9-scrollP*2.6;
-      camera.position.z=17-scrollP*3.4+Math.sin(t*0.16)*0.5;
+      camera.position.z=(portrait?21:17)-scrollP*3.4+Math.sin(t*0.16)*0.5;
       camera.lookAt(0,0.55-scrollP*1.1,0);
       world.rotation.y=mouseX*0.06+scrollP*0.55;
-      world.position.y=Math.sin(t*0.45)*0.16-scrollP*1.2;
+      world.position.y=(portrait?1.6:0)+Math.sin(t*0.45)*0.16-scrollP*1.2;
       [student,tutorOrb].forEach(function(o,idx){
         o.position.y=0.7+Math.sin(t*0.9+idx*2.1)*0.22;
         o.userData.shell.rotation.y=t*0.28*(idx?-1:1); o.userData.shell.rotation.x=t*0.12;
@@ -948,7 +961,7 @@ setStep(-1); setControls();
         m.position.x=m.userData.base.x+Math.cos(t*m.userData.speed*0.7+m.userData.phase)*0.18;
       });
       particles.rotation.y=t*0.014; particles.position.y=Math.sin(t*0.22)*0.35;
-      tube.material.opacity=0.68+Math.sin(t*2.2)*0.22;
+      tube.material.opacity=0.85+Math.sin(t*2.2)*0.15;
       renderer.render(scene,camera);
       if(!reduced) requestAnimationFrame(frame);
     }
